@@ -1,0 +1,9 @@
+# Used by SARLink-Setup / SARLink-Start ONLY when this host uses Tailscale.
+# It adds the broker port on the host's Tailscale IP, exactly like uncommenting
+#   - "${TAILSCALE_IP}:1883:1883"
+# in deploy/docker-compose.yml (Appendix A.1). MySQL stays on 127.0.0.1 only.
+# TAILSCALE_IP comes from deploy/.env.
+services:
+  mosquitto:
+    ports:
+      - "${TAILSCALE_IP}:1883:1883"

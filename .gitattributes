@@ -1,0 +1,9 @@
+# Line endings that each OS's double-click scripts need, whatever machine commits them.
+*.sh        text eol=lf
+*.command   text eol=lf
+*.bat       text eol=crlf
+*.py        text eol=lf
+*.conf      text eol=lf
+deploy/mosquitto/acl  text eol=lf
+*.example   text eol=lf
+*.exe       binary

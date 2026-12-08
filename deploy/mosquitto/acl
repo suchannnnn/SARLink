@@ -1,0 +1,9 @@
+# SARLink broker ACL (report Appendix A.3)
+#
+# Usernames for bots ARE their node IDs (NODE-03 ... NODE-10), so %u lets each
+# node write ONLY to its own topics:  sarlink/<op>/nodes/<its own id>/...
+pattern write sarlink/+/nodes/%u/#
+
+# The tracking service reads everything and writes nothing.
+user fastapi-service
+topic read sarlink/#

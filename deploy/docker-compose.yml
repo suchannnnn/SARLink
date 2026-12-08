@@ -1,0 +1,37 @@
+# Private core services for the HOST machine: MySQL + Mosquitto.
+#   cd deploy && docker compose up -d
+# Ports are published on 127.0.0.1 only. To let bots reach the broker over
+# Tailscale, set TAILSCALE_IP in deploy/.env and uncomment the second port line.
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: sarlink-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root-change-me}
+      MYSQL_DATABASE: sarlink
+      MYSQL_USER: sarlink
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-sarlink}
+      TZ: UTC
+    ports:
+      - "127.0.0.1:3306:3306"          # localhost only (Appendix A.1)
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+  mosquitto:
+    image: eclipse-mosquitto:2.0.20
+    container_name: sarlink-mosquitto
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1883:1883"
+      # - "${TAILSCALE_IP}:1883:1883"  # bots over Tailscale (chosen design)
+      # - "${LAN_IP}:1883:1883"        # LAN fallback only
+    volumes:
+      - ./mosquitto/mosquitto.docker.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mosquitto/acl:/mosquitto/config/acl:ro
+      - ./mosquitto/passwd:/mosquitto/config/passwd:ro
+      - mosquitto-data:/mosquitto/data
+
+volumes:
+  mysql-data:
+  mosquitto-data:

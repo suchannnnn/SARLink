@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#101820" />
+  <title>SARLink Phone Node</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --ink:#101820; --ink2:#1b2631; --ink3:#2a3744; --ok:#1f9d6b; --warn:#d49a0a; --bad:#d24545; --accent:#e8590c; --muted:#8a96a3;
+            font-family:"IBM Plex Sans",system-ui,sans-serif; color:#e9edf1; background:var(--ink); }
+    * { box-sizing:border-box; }
+    body { margin:0; padding:20px 16px 40px; background:var(--ink); min-height:100vh; }
+    [hidden] { display:none !important; }
+    h1 { font-size:20px; margin:0 0 4px; } p { color:var(--muted); margin:0 0 16px; line-height:1.45; }
+    .card { background:var(--ink2); border-radius:14px; padding:18px; margin-bottom:14px; }
+    label { display:block; font-size:13px; color:var(--muted); margin-bottom:12px; }
+    input { display:block; width:100%; margin-top:5px; font:16px "IBM Plex Mono",monospace; padding:11px 12px; border-radius:9px; border:1px solid var(--ink3); background:#0b1117; color:#fff; }
+    button { width:100%; font:600 17px inherit; font-family:inherit; padding:15px; border-radius:11px; border:0; background:var(--accent); color:#fff; margin-top:6px; }
+    button.ghost { background:transparent; border:1px solid var(--ink3); color:#c9d1d9; font-size:14px; padding:11px; }
+    button.stop { background:var(--bad); }
+    .big { text-align:center; padding:24px 10px; }
+    .ring { width:120px; height:120px; border-radius:50%; margin:0 auto 14px; display:grid; place-items:center; border:6px solid var(--ink3); font:600 15px "IBM Plex Mono",monospace; }
+    .ring.on { border-color:var(--ok); box-shadow:0 0 0 0 #1f9d6b66; animation:p 2s infinite; } .ring.buf { border-color:var(--warn); } .ring.err { border-color:var(--bad); }
+    @keyframes p { 70% { box-shadow:0 0 0 18px #1f9d6b00; } }
+    dl { display:grid; grid-template-columns:auto 1fr; gap:8px 14px; margin:0; font-size:14px; }
+    dt { color:var(--muted); } dd { margin:0; font-family:"IBM Plex Mono",monospace; text-align:right; }
+    .msg { font-size:13px; padding:10px 12px; border-radius:9px; background:#2a1a1a; color:#f3b7b7; margin-top:10px; }
+    .ok { background:#14281f; color:#a5e0c4; }
+    .tips { font-size:13px; color:var(--muted); padding-left:18px; line-height:1.6; }
+  </style>
+</head>
+<body>
+  <h1>SARLink phone node</h1>
+  <p>This phone reports its GPS position to the incident command dashboard over HTTPS.</p>
+
+  <section id="pair" class="card">
+    <label>Node ID<input id="nodeId" placeholder="NODE-01" autocapitalize="characters" /></label>
+    <label>Node key (from the admin at pairing)<input id="nodeKey" type="password" autocomplete="off" /></label>
+    <label>Operation ID<input id="opId" value="OP-001" autocapitalize="characters" /></label>
+    <button id="pairBtn">Pair this phone</button>
+    <div id="pairMsg" class="msg" hidden></div>
+  </section>
+
+  <section id="run" hidden>
+    <div class="card big">
+      <div id="ring" class="ring">IDLE</div>
+      <div id="who" style="font-weight:600"></div>
+      <button id="startBtn">Start tracking</button>
+      <button id="stopBtn" class="stop" hidden>Stop tracking</button>
+      <div id="runMsg" class="msg" hidden></div>
+    </div>
+    <div class="card"><dl>
+      <dt>GPS accuracy</dt><dd id="acc">-</dd>
+      <dt>Position</dt><dd id="pos">-</dd>
+      <dt>Battery</dt><dd id="bat">-</dd>
+      <dt>Sent</dt><dd id="sent">0</dd>
+      <dt>Buffered (offline)</dt><dd id="queue">0</dd>
+      <dt>Last send</dt><dd id="last">-</dd>
+      <dt>Channel</dt><dd id="chan">-</dd>
+      <dt>Round trip</dt><dd id="rtt">-</dd>
+      <dt>Screen lock</dt><dd id="wake">-</dd>
+    </dl></div>
+    <ul class="tips">
+      <li>Keep this screen on and the page open. Android may pause GPS in the background.</li>
+      <li>Turn off battery optimisation for your browser before the demo.</li>
+      <li>Losing signal is fine: fixes are buffered and sent in order when you reconnect.</li>
+    </ul>
+    <button id="unpair" class="ghost">Forget pairing</button>
+  </section>
+  <script type="module" src="js/phone.js"></script>
+</body>
+</html>

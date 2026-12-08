@@ -1,0 +1,56 @@
+# Builds SARLink-Setup.exe on a real Windows machine and smoke-tests the installer on
+# Windows, macOS and Linux (Dev role: venv + pytest "21 passed" + local server checks).
+# Run it: GitHub -> Actions -> "SARLink installer" -> Run workflow. Download the exe from the
+# run's "Artifacts" section.
+name: SARLink installer
+on:
+  workflow_dispatch:
+  push:
+    paths: ["installer/**", "sarlink-setup.sh", "SARLink-*.command", "SARLink-*.bat", ".github/workflows/sarlink-installer.yml"]
+
+jobs:
+  windows-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Build SARLink-Setup.exe
+        run: |
+          python -m pip install -r installer/requirements-build.txt
+          python -m PyInstaller --noconfirm --clean --onefile --console --name SARLink-Setup --paths installer --distpath . --workpath installer/build --specpath installer/build --version-file ../windows/version_info.txt installer/sarlink_setup.py
+          .\SARLink-Setup.exe --version
+      - name: Smoke test the exe (Dev role, real Windows)
+        run: .\SARLink-Setup.exe --role dev --yes --stop-after --no-browser
+      - name: Smoke test the .bat fallback (dry run)
+        shell: cmd
+        run: SARLink-Setup.bat --role host --dry-run --yes --no-tailscale --no-ngrok
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: SARLink-Setup-windows
+          path: |
+            SARLink-Setup.exe
+            installer/logs/
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Smoke test SARLink-Setup.command (Dev role)
+        run: ./SARLink-Setup.command --role dev --yes --stop-after --no-browser < /dev/null
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: logs-macos, path: installer/logs/ }
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Smoke test sarlink-setup.sh (Dev role)
+        run: ./sarlink-setup.sh --role dev --yes --stop-after --no-browser < /dev/null
+      - name: Installer unit tests
+        run: backend/.venv/bin/python -m pytest installer/tests -q
+      - name: Host role dry run
+        run: ./sarlink-setup.sh --role host --dry-run --yes --tailscale --ngrok < /dev/null
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: logs-linux, path: installer/logs/ }

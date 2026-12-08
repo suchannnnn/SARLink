@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SARLink Command</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="css/app.css" />
+  <script src="vendor/leaflet/leaflet.js"></script>
+</head>
+<body>
+  <div id="shell" class="shell" hidden>
+    <aside class="side">
+      <div class="brand"><span class="brand-mark"></span><div><b>SARLink</b><small>Responder Tracking</small></div></div>
+      <nav id="nav">
+        <a href="#/live"><i>01</i>Live Tracking</a>
+        <a href="#/responders"><i>02</i>Responders</a>
+        <a href="#/nodes"><i>03</i>Node Monitor</a>
+        <a href="#/history"><i>04</i>History &amp; Logs</a>
+        <a href="#/operations"><i>05</i>Operation Setup</a>
+      </nav>
+      <div class="side-foot">
+        <div id="who" class="who"></div>
+        <button id="logout" class="btn btn-ghost">Sign out</button>
+      </div>
+    </aside>
+    <div class="main">
+      <header class="top">
+        <h1 id="title">SARLink</h1>
+        <div class="top-right">
+          <label class="op-select">Operation <select id="op"></select></label>
+          <span id="sock" class="sock sock-connecting">connecting</span>
+          <span id="dash" class="chip" title="Dashboards currently connected (replicas)">0 dashboards</span>
+        </div>
+      </header>
+      <main id="view" class="view"></main>
+    </div>
+  </div>
+  <main id="login-view"></main>
+  <div id="toasts" class="toasts"></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

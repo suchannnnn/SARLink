@@ -1,0 +1,20 @@
+.env
+*.env
+!*.env.example
+deploy/mosquitto/passwd
+nodes/.state/
+__pycache__/
+.venv/
+*.db
+evidence/*.json
+
+# SARLink installer (never commit secrets, logs, run-time state or build output)
+SARLINK-SECRETS.txt
+installer/logs/
+installer/run/
+installer/state.json
+installer/build/
+installer/dist/
+*.spec.bak
+*.bak-*
+backend/sarlink-dev.db
